@@ -1,0 +1,132 @@
+{
+  "channelUrl": "https://t.me/tarkov_promo",
+  "promos": [
+    {
+      "code": "GAMEMECA",
+      "date": "2026-12-29T00:22:54+00:00",
+      "ts": 1798503774000,
+      "modes": [
+        "PVP",
+        "PVE",
+        "SEASON"
+      ],
+      "image": "https://coldvision.github.io/promos/img/GAMEMECA.jpg"
+    },
+    {
+      "code": "4GAMER",
+      "date": "2026-12-27T13:11:20+00:00",
+      "ts": 1798377080000,
+      "modes": [
+        "PVP",
+        "PVE",
+        "SEASON"
+      ],
+      "image": "https://coldvision.github.io/promos/img/4GAMER.jpg"
+    },
+    {
+      "code": "INSIDERGAMING",
+      "date": "2026-12-27T13:05:03+00:00",
+      "ts": 1798376703000,
+      "modes": [
+        "PVP",
+        "PVE",
+        "SEASON"
+      ],
+      "image": "https://coldvision.github.io/promos/img/INSIDERGAMING.jpg"
+    },
+    {
+      "code": "EXPANSIONHUB",
+      "date": "2026-12-01T12:16:33+00:00",
+      "ts": 1796127393000,
+      "modes": [
+        "PVP",
+        "PVE",
+        "SEASON"
+      ],
+      "image": ""
+    },
+    {
+      "code": "TARKOVFPSPATCH",
+      "date": "2026-11-25T18:43:12+00:00",
+      "ts": 1795632192000,
+      "modes": [
+        "PVP",
+        "PVE",
+        "SEASON"
+      ],
+      "image": ""
+    },
+    {
+      "code": "READ80LV",
+      "date": "2026-11-24T18:45:54+00:00",
+      "ts": 1795545954000,
+      "modes": [
+        "PVP",
+        "PVE",
+        "SEASON"
+      ],
+      "image": "https://coldvision.github.io/promos/img/READ80LV.jpg"
+    },
+    {
+      "code": "1YEAROFESCAPING",
+      "date": "2026-11-15T22:36:15+00:00",
+      "ts": 1794782175000,
+      "modes": [
+        "PVP",
+        "PVE",
+        "SEASON"
+      ],
+      "image": "https://coldvision.github.io/promos/img/1YEAROFESCAPING.jpg"
+    },
+    {
+      "code": "9GAG",
+      "date": "2026-11-15T21:52:29+00:00",
+      "ts": 1794779549000,
+      "modes": [
+        "PVE"
+      ],
+      "image": "https://coldvision.github.io/promos/img/9GAG.jpg"
+    },
+    {
+      "code": "PLAYYOURWAY",
+      "date": "2026-11-12T19:55:20+00:00",
+      "ts": 1794513320000,
+      "modes": [
+        "PVE"
+      ],
+      "image": "https://coldvision.github.io/promos/img/PLAYYOURWAY.jpg"
+    },
+    {
+      "code": "EMBRACEPAIN",
+      "date": "2026-11-12T19:53:30+00:00",
+      "ts": 1794513210000,
+      "modes": [
+        "PVP",
+        "SEASON"
+      ],
+      "image": "https://coldvision.github.io/promos/img/EMBRACEPAIN.jpg"
+    },
+    {
+      "code": "TARKOVHALLOWEEN",
+      "date": "2026-11-12T19:46:58+00:00",
+      "ts": 1794512818000,
+      "modes": [
+        "PVP",
+        "PVE",
+        "SEASON"
+      ],
+      "image": "https://coldvision.github.io/promos/img/TARKOVHALLOWEEN.jpg"
+    },
+    {
+      "code": "UNDEADTARKOV",
+      "date": "2026-11-01T12:53:51+00:00",
+      "ts": 1793537631000,
+      "modes": [
+        "PVP",
+        "PVE",
+        "SEASON"
+      ],
+      "image": "https://coldvision.github.io/promos/img/UNDEADTARKOV.jpg"
+    }
+  ]
+}
