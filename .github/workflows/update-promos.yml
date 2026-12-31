@@ -1,18 +1,21 @@
-name: Update EFT Promo Codes
+name: Update EFT news and promo codes
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency: eft-feed-mirror
 
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
+        id: checkout
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -20,17 +23,19 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Fetch promo codes and loot screenshots
+      - name: Fetch news, promo codes and loot screenshots
         run: node scripts/update-promos.mjs
 
       - name: Commit and push updates
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add promos.json promos/
+          if [ -f news.json ]; then git add news.json; fi
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: update EFT promo codes"
+            git commit -m "chore: refresh EFT feeds"
             git push
           fi

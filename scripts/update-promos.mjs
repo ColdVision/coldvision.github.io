@@ -64,8 +64,9 @@ function extractEntries(text, codeTags) {
   return [...found.entries()].map(([code, modes]) => ({ code, modes }))
 }
 
-async function main() {
-  const res = await fetch(`https://t.me/s/${CHANNEL}`, {
+async function loadPosts(channel) {
+  const res = await fetch(`https://t.me/s/${channel}`, {
+    signal: AbortSignal.timeout(18000),
     headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
   })
   if (!res.ok) throw new Error(`Telegram HTTP ${res.status}`)
@@ -81,10 +82,30 @@ async function main() {
     if (!text) continue
     const codeTags = [...rawText.matchAll(/<code[^>]*>([^<]+)<\/code>/gi)].map((m) => decodeEntities(m[1]).trim())
     const photoMatch = w.match(/tgme_widget_message_photo_wrap[^>]*style="[^"]*background-image:url\('([^']+)'\)/)
-    posts.push({ date: dt, ts, text, codeTags, rawImage: photoMatch?.[1] || '' })
+    const id = w.match(/data-post="[^"/]+\/(\d+)"/)?.[1]
+    if (!id || !ts) continue
+    posts.push({ id, date: dt, ts, text, codeTags, rawImage: photoMatch?.[1] || '' })
   }
   posts.sort((a, b) => b.ts - a.ts)
 
+  if (!posts.length) throw Error('No dated posts in ' + channel)
+  return posts
+}
+
+async function updateNews() {
+  const channel = 'escapefromtarkovRU'
+  const news = (await loadPosts(channel)).slice(0,12).map(({id,date,text}) => {
+    const [first,...rest] = text.split(/\n+/)
+    const url = 'https://t.me/' + channel + '/' + id
+    return {id:url, date, url, source:'Telegram · Escape from Tarkov',
+      title:[...first].slice(0,115).join(''), summary:[...rest.join(' ')].slice(0,165).join('')}
+  })
+  fs.writeFileSync('news.json', JSON.stringify({news},null,2)+'\n')
+  console.log('News:', news.length)
+}
+
+async function main() {
+  const posts = await loadPosts(CHANNEL)
   const promosMap = new Map()
   for (const p of posts) {
     for (const { code, modes } of extractEntries(p.text, p.codeTags)) {
@@ -95,6 +116,7 @@ async function main() {
   }
 
   const promos = [...promosMap.values()].sort((a, b) => b.ts - a.ts).slice(0, MAX_PROMOS)
+  if (!promos.length) throw Error('No codes, preserving previous mirror')
   fs.mkdirSync(IMG_DIR, { recursive: true })
   const keepFiles = new Set()
 
@@ -104,13 +126,18 @@ async function main() {
       const safeName = item.code.replace(/[^A-Z0-9_-]/gi, '') + '.jpg'
       const dest = path.join(IMG_DIR, safeName)
       try {
-        const imgRes = await fetch(item.rawImage, { headers: { 'User-Agent': 'Mozilla/5.0' } })
-        if (imgRes.ok) {
+        const imgRes = await fetch(item.rawImage, { signal: AbortSignal.timeout(6500), headers: { 'User-Agent': 'Mozilla/5.0' } })
+        if (imgRes.ok && imgRes.headers.get('content-type')?.startsWith('image/')) {
           fs.writeFileSync(dest, Buffer.from(await imgRes.arrayBuffer()))
           keepFiles.add(safeName)
           localImageUrl = `${SITE_BASE}/promos/img/${safeName}`
         }
       } catch {}
+    }
+    const existing = item.code + '.jpg'
+    if (!localImageUrl && fs.existsSync(path.join(IMG_DIR,existing))) {
+      keepFiles.add(existing)
+      localImageUrl = SITE_BASE + '/promos/img/' + existing
     }
     item.image = localImageUrl
     delete item.rawImage
@@ -118,7 +145,7 @@ async function main() {
 
   // Remove stale thumbnails no longer in top list
   for (const f of fs.readdirSync(IMG_DIR)) {
-    if (!keepFiles.has(f)) {
+    if (/^[A-Z0-9_-]+\.jpg$/.test(f) && !keepFiles.has(f)) {
       try { fs.unlinkSync(path.join(IMG_DIR, f)) } catch {}
     }
   }
@@ -131,7 +158,9 @@ async function main() {
   console.log(`Updated promos.json: ${promos.length} promo codes, ${keepFiles.size} thumbnails`)
 }
 
-main().catch((err) => {
+Promise.allSettled([updateNews(),main()]).then(results => {
+  for(const r of results) if(r.status === 'rejected') { console.error(r.reason); process.exitCode=1 }
+}).catch((err) => {
   console.error(err)
   process.exit(1)
 })
